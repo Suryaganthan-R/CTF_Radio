@@ -48,8 +48,14 @@ sudo docker compose -f "$ROOT/infra/docker-compose.yml" --env-file "$ROOT/infra/
 echo "waiting for the replica set primary..."
 for i in $(seq 1 40); do [ "$(sudo docker inspect -f '{{.State.Health.Status}}' ctfradio-mongo 2>/dev/null)" = healthy ] && break; sleep 5; done
 
+echo "==> swap (the TypeScript build needs more RAM than a 2 GB instance has free)"
+if ! swapon --show | grep -q .; then
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile >/dev/null && sudo swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
+
 echo "==> API build + schema"
-( cd "$ROOT/server" && npm ci && npm run build && npm run db:init && npm run db:migrate )
+( cd "$ROOT/server" && npm ci && NODE_OPTIONS=--max-old-space-size=1024 npm run build && npm run db:init && npm run db:migrate )
 
 echo "==> systemd"
 sudo mkdir -p /opt/ctfradio && sudo rsync -a --delete --exclude node_modules --exclude .git --exclude mobile "$ROOT/" /opt/ctfradio/ 2>/dev/null || { sudo rm -rf /opt/ctfradio && sudo cp -a "$ROOT" /opt/ctfradio; }

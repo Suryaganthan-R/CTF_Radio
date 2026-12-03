@@ -17,7 +17,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "56521329574-dai612fe3s4bukflfk3f9ebrbknh2kgh.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "56521329574-dai612fe3s4bukflfk3f9ebrbknh2kgh.apps.googleusercontent.com",
+        "EXPO_PUBLIC_API_URL": "https://ctfradio-api.duckdns.org"
       }
     },
     "production": {
@@ -26,7 +27,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "56521329574-dai612fe3s4bukflfk3f9ebrbknh2kgh.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "56521329574-dai612fe3s4bukflfk3f9ebrbknh2kgh.apps.googleusercontent.com",
+        "EXPO_PUBLIC_API_URL": "https://ctfradio-api.duckdns.org"
       }
     }
   },

@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Animated, { FadeOut, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/theme/colors';
-import { Icon, Waveform } from './ui';
+import { Waveform } from './ui';
 
 function Ring({ delay }: { delay: number }) {
   const p = useSharedValue(0);
@@ -22,8 +22,8 @@ export function AnimatedSplash() {
     <Animated.View exiting={FadeOut.duration(450)} style={{ position: 'absolute', inset: 0, backgroundColor: C.void, alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
       <LinearGradient colors={['rgba(124,58,237,0.35)', 'rgba(5,3,10,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }} />
       <View style={{ alignItems: 'center', justifyContent: 'center', height: 200 }}><Ring delay={0} /><Ring delay={800} /><Ring delay={1600} />
-        <Animated.View style={[{ width: 108, height: 108, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: C.raised, borderWidth: 2, borderColor: C.purple, shadowColor: C.purple, shadowOpacity: 0.9, shadowRadius: 28, elevation: 16 }, logo]}>
-          <Icon name="radio" size={56} color={C.lime} />
+        <Animated.View style={[{ width: 150, height: 150, shadowColor: C.purple, shadowOpacity: 0.9, shadowRadius: 28, elevation: 16 }, logo]}>
+          <Image source={require('../../assets/logo.png')} style={{ width: 150, height: 150 }} accessibilityLabel="CTF Radio logo" />
         </Animated.View></View>
       <Animated.View style={[{ alignItems: 'center', gap: 6 }, logo]}>
         <Text style={{ color: C.text, fontFamily: 'Orbitron_700Bold', fontSize: 34, letterSpacing: 2 }}>CTF <Text style={{ color: C.lime }}>RADIO</Text></Text>

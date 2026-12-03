@@ -88,7 +88,8 @@ export function Chip({ label, selected, onPress, color = C.purple, icon }: { lab
     </Press>
   );
 }
-export function hexToRgb(hex: string) { const h = hex.replace('#', ''); return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)}`; }
+/** 'worklet': also called from animated styles, which run on the UI thread (a plain function there crashes the app natively). */
+export function hexToRgb(hex: string) { 'worklet'; const h = hex.replace('#', ''); return `${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)}`; }
 
 export const Tag = ({ label, color = C.purple, icon }: { label: string; color?: string; icon?: IconName }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 8, backgroundColor: `rgba(${hexToRgb(color)},0.14)`, borderWidth: 1, borderColor: `rgba(${hexToRgb(color)},0.4)` }}>

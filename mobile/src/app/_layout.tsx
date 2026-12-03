@@ -19,11 +19,15 @@ import { AnimatedSplash } from '@/components/Splash';
 import { ToastHost, OfflineBanner } from '@/components/Feedback';
 import { C } from '@/theme/colors';
 import { initMonitoring, wrapRoot, identify, resetAnalytics } from '@/lib/monitoring';
+import { installCrashGuard } from '@/lib/crashGuard';
+import { Text, View } from 'react-native';
+import { Press } from '@/components/ui';
 import { registerForPush, routeFromNotification } from '@/lib/push';
 import { onlineManager } from '@tanstack/react-query';
 import NetInfo from '@react-native-community/netinfo';
 
 initMonitoring();
+installCrashGuard();
 void SplashScreen.preventAutoHideAsync();
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false)));
 
@@ -90,3 +94,17 @@ function RootLayout() {
   );
 }
 export default wrapRoot(RootLayout);
+
+/** Shown instead of closing the app when a screen throws while rendering. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: C.void, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
+      <Text style={{ color: C.text, fontFamily: 'Orbitron_700Bold', fontSize: 20 }}>Signal lost</Text>
+      <Text style={{ color: C.soft, fontSize: 14, textAlign: 'center' }}>This screen hit a problem, but the app is still running.</Text>
+      <Text selectable style={{ color: C.mute, fontSize: 12, textAlign: 'center' }}>{String(error?.message ?? error).slice(0, 300)}</Text>
+      <Press onPress={() => void retry()} accessibilityLabel="Try again" style={{ paddingVertical: 12, paddingHorizontal: 28, borderRadius: 14, backgroundColor: '#7C3AED' }}>
+        <Text style={{ color: '#fff', fontSize: 16, fontFamily: 'Rajdhani_700Bold' }}>Try again</Text>
+      </Press>
+    </View>
+  );
+}

@@ -1,8 +1,8 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, Easing } from 'react-native-reanimated';
 import { C } from '@/theme/colors';
-import { Icon, Screen, Waveform } from './ui';
+import { Screen, Waveform } from './ui';
 import { useEffect } from 'react';
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
@@ -14,7 +14,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 48, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={{ alignItems: 'center', gap: 10, marginTop: 12 }}>
-            <Animated.View style={[{ width: 84, height: 84, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: C.raised, borderWidth: 2, borderColor: C.purple, shadowColor: C.purple, shadowOpacity: 0.8, shadowRadius: 22, elevation: 12 }, tilt]}><Icon name="radio" size={44} color={C.lime} /></Animated.View>
+            <Animated.View style={[{ width: 96, height: 96, shadowColor: C.purple, shadowOpacity: 0.8, shadowRadius: 22, elevation: 12 }, tilt]}><Image source={require('../../assets/logo.png')} style={{ width: 96, height: 96 }} accessibilityLabel="CTF Radio logo" /></Animated.View>
             <Text style={{ color: C.text, fontFamily: 'Orbitron_700Bold', fontSize: 30, letterSpacing: 1.5 }}>CTF <Text style={{ color: C.lime }}>RADIO</Text></Text>
             <Text style={{ color: C.soft, fontFamily: 'Inter_400Regular', fontSize: 13, letterSpacing: 1 }}>Tune In. Compete. Conquer.</Text>
             <Waveform bars={15} height={22} />

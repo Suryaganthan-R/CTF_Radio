@@ -1,0 +1,40 @@
+# Self-hosted MongoDB Community Server (NOT Atlas), single-node replica set so
+# multi-document transactions work. Dev/staging convenience; production runs mongod
+# on a private VPS (see docs/MONGODB.md).
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: ctfradio-mongo
+    restart: unless-stopped
+    entrypoint:
+      - bash
+      - -c
+      - |
+        if [ ! -f /data/configdb/keyfile ]; then openssl rand -base64 756 > /data/configdb/keyfile; fi
+        chmod 400 /data/configdb/keyfile && chown mongodb:mongodb /data/configdb/keyfile
+        exec docker-entrypoint.sh mongod --auth --replSet rs0 --keyFile /data/configdb/keyfile --bind_ip_all --wiredTigerCacheSizeGB 0.5
+    ports:
+      - "127.0.0.1:27017:27017"   # loopback only; never publish publicly
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_APP_USER: ${MONGO_APP_USER}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+      - ./mongo/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Idempotently initiates the replica set once the root user exists, then reports primary state.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval
+          "try{ if(rs.status().myState===1) quit(0); quit(1) }catch(e){ rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}); quit(1) }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 15s
+volumes:
+  mongo_data:
+  mongo_config:

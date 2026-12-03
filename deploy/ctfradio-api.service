@@ -1,0 +1,22 @@
+# systemd unit for running the API directly on a VPS (alternative to Docker).
+# Install: sudo cp to /etc/systemd/system/, put secrets in /etc/ctfradio/api.env (chmod 600), then
+#   sudo systemctl daemon-reload && sudo systemctl enable --now ctfradio-api
+[Unit]
+Description=CTF Radio API
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+User=ctfradio
+WorkingDirectory=/opt/ctfradio/server
+EnvironmentFile=/etc/ctfradio/api.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

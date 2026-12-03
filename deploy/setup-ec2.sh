@@ -77,5 +77,5 @@ sudo ufw allow 22/tcp; sudo ufw allow 80/tcp; sudo ufw allow 443/tcp
 sudo ufw --force enable
 
 echo "==> first CTFtime sync (the scheduler then keeps it fresh)"
-sleep 5; ( cd /opt/ctfradio/server && sudo -u ctfradio npm run sync ) || echo "sync failed: check 'journalctl -u ctfradio-api'"
+sleep 5; ( cd "$ROOT/server" && npm run sync ) || echo "sync failed: check 'journalctl -u ctfradio-api'"
 echo; echo "Done. Check:  curl https://$DOMAIN/ready"

@@ -49,7 +49,7 @@ npx tsc --noEmit             # in either package
 | CTFtime sync, events API, search/filters, bookmarks, reminders | Implemented, tested against recorded real CTFtime payloads and a live sync |
 | Auth (email/password, JWT + rotating refresh, reset, delete) | Implemented and tested |
 | Google sign-in | Implemented; **needs** your OAuth client IDs ([docs/GOOGLE_OAUTH.md](docs/GOOGLE_OAUTH.md)) and a dev build |
-| Password-reset email | Implemented; **needs** `SMTP_URL`. Without it the API says so honestly |
+| Sign-up email verification (6-digit code) and password-reset email | Implemented; **needs** `SMTP_URL`. Without it, sign-ups skip verification (logged as a warning) and reset says so honestly |
 | Push notifications | Implemented (Expo push, receipts, token cleanup); **needs** an EAS project + physical-device build ([docs/PUSH.md](docs/PUSH.md)) |
 | Sentry / PostHog | Opt-in; off unless keys are set |
 | Android/iOS binaries | Config provided ([docs/BUILD.md](docs/BUILD.md)); not built in this repo's CI |

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -21,10 +21,12 @@ export function Sheet({ visible, onClose, children, maxHeightPct = 0.88 }: { vis
     <Modal visible={visible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.65)' }}><Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel="Close" /></Animated.View>
+        <KeyboardAvoidingView behavior="padding" pointerEvents="box-none">
         <Animated.View style={[{ maxHeight: height * maxHeightPct, backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(168,85,247,0.4)', paddingBottom: insets.bottom + 16 }, a]}>
           <GestureDetector gesture={pan}><View style={{ alignItems: 'center', paddingVertical: 12 }}><View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.line }} /></View></GestureDetector>
           <View style={{ paddingHorizontal: 20 }}>{children}</View>
         </Animated.View>
+        </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>
   );

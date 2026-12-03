@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { AuthShell } from '@/components/AuthShell';
 import { FormField } from '@/components/Form';
 import { NeonButton, Press, FadeUp } from '@/components/ui';
-import { authApi } from '@/lib/api';
+import { authApi, needsVerification } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import { toast } from '@/store/toast';
 import { C } from '@/theme/colors';
@@ -28,7 +28,11 @@ export default function Register() {
   const accept = useAuth((s) => s.accept);
   const onSubmit = handleSubmit(async ({ confirm: _c, ...v }) => {
     setBusy(true);
-    try { await accept(await authApi.register(v)); H.success(); track('register'); } catch (e) { H.warn(); toast.error((e as Error).message); } finally { setBusy(false); }
+    try {
+      const r = await authApi.register(v);
+      if (needsVerification(r)) { H.success(); router.push({ pathname: '/verify', params: { email: r.email } }); return; }
+      await accept(r); H.success(); track('register');
+    } catch (e) { H.warn(); toast.error((e as Error).message); } finally { setBusy(false); }
   });
   return (
     <AuthShell title="Create your account" subtitle="Free forever. No ads, no paywalls.">

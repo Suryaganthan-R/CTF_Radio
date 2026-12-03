@@ -14,6 +14,7 @@ const teamSchema = new Schema({
   maxMembers: { type: Number, default: 10, min: 1, max: 50 },
   memberCount: { type: Number, default: 1 },
   recruiting: { type: Boolean, default: true },
+  logoUpdatedAt: { type: Date, default: null },
 }, { timestamps: true });
 teamSchema.index({ name: 'text', description: 'text', organization: 'text' });
 teamSchema.index({ recruiting: 1, createdAt: -1 });
@@ -45,3 +46,24 @@ recruitSchema.index({ status: 1, createdAt: -1 });
 recruitSchema.index({ title: 'text', body: 'text' });
 recruitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 });
 export const RecruitmentPost = model('RecruitmentPost', recruitSchema, 'recruitment_posts');
+
+/** A recorded CTF outcome for a team: the basis of team analytics. Entered by team managers. */
+const resultSchema = new Schema({
+  team: { type: Types.ObjectId, ref: 'Team', required: true },
+  event: { type: Types.ObjectId, ref: 'CtfEvent', default: null },
+  eventTitle: { type: String, required: true, trim: true, maxlength: 120 },
+  eventDate: { type: Date, required: true },
+  place: { type: Number, min: 1, max: 100000, default: null },
+  totalTeams: { type: Number, min: 1, max: 100000, default: null },
+  score: { type: Number, min: 0, max: 1e9, default: null },
+  ratingPoints: { type: Number, min: 0, max: 1e4, default: null },      // CTFtime rating points earned
+  solved: { type: Number, min: 0, max: 1000, default: null },
+  totalChallenges: { type: Number, min: 1, max: 1000, default: null },
+  categories: { type: [new Schema({ category: { type: String, enum: CATEGORIES, required: true }, solved: { type: Number, min: 0, max: 1000, required: true } }, { _id: false })], default: [], validate: (v: unknown[]) => v.length <= 8 },
+  players: { type: [{ type: Types.ObjectId, ref: 'User' }], default: [], validate: (v: unknown[]) => v.length <= 50 },
+  notes: { type: String, maxlength: 500, default: '' },
+  addedBy: { type: Types.ObjectId, ref: 'User', default: null },
+}, { timestamps: true });
+resultSchema.index({ team: 1, eventDate: -1 });
+resultSchema.index({ team: 1, event: 1 }, { unique: true, partialFilterExpression: { event: { $type: 'objectId' } } });
+export const TeamResult = model('TeamResult', resultSchema, 'team_results');

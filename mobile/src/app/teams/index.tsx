@@ -8,6 +8,7 @@ import { SearchInput, useDebounced } from '@/components/SearchInput';
 import { RecruitCard } from '@/components/Social';
 import { flat, useInvitations, useMyTeams, useRecruitment, useTeams } from '@/hooks/queries';
 import type { RecruitPost, Team } from '@/lib/types';
+import { TeamLogo } from '@/components/Photo';
 import { api } from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/store/toast';
@@ -19,7 +20,7 @@ export function TeamCard({ t, index = 0 }: { t: Team; index?: number }) {
       <Press onPress={() => router.push({ pathname: '/teams/[id]', params: { id: t.id } })} scale={0.985} accessibilityRole="link">
         <Glass style={{ padding: 14, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(168,85,247,0.18)', borderWidth: 1, borderColor: C.purple }}><Text style={{ color: C.purple, fontFamily: 'Orbitron_700Bold', fontSize: 20 }}>{t.name.slice(0, 1).toUpperCase()}</Text></View>
+            <TeamLogo name={t.name} uri={t.logoUrl} size={48} />
             <View style={{ flex: 1 }}><Text style={{ color: C.text, fontFamily: 'Rajdhani_700Bold', fontSize: 20 }}>{t.name}</Text><Text style={{ color: C.mute, fontFamily: 'Inter_400Regular', fontSize: 12 }}>{t.memberCount}/{t.maxMembers} members{t.organization ? ` · ${t.organization}` : ''}</Text></View>
             {status === 'active' ? <Tag label="Member" color={C.green} icon="checkmark-circle" /> : status === 'requested' ? <Tag label="Requested" color={C.amber} /> : status === 'invited' ? <Tag label="Invited" color={C.blue} /> : t.recruiting ? <Tag label="Recruiting" color={C.lime} /> : <Tag label="Closed" color={C.mute} />}
           </View>

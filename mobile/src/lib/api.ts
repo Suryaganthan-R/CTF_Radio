@@ -34,18 +34,18 @@ function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-interface Opts { method?: string; body?: unknown; query?: Record<string, string | number | boolean | undefined | null>; auth?: boolean; signal?: AbortSignal }
+interface Opts { method?: string; body?: unknown; raw?: { body: Blob; contentType: string }; query?: Record<string, string | number | boolean | undefined | null>; auth?: boolean; signal?: AbortSignal }
 
 export async function api<T>(path: string, o: Opts = {}, retried = false): Promise<T> {
   const url = new URL(`${API_URL}/v1${path}`);
   for (const [k, v] of Object.entries(o.query ?? {})) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (o.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (o.raw) headers['Content-Type'] = o.raw.contentType; else if (o.body !== undefined) headers['Content-Type'] = 'application/json';
   if (o.auth !== false && accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const sentWith = accessToken;
   let res: Response;
   try {
-    res = await fetch(url.toString(), { method: o.method ?? 'GET', headers, body: o.body !== undefined ? JSON.stringify(o.body) : undefined, signal: o.signal });
+    res = await fetch(url.toString(), { method: o.method ?? 'GET', headers, body: o.raw ? o.raw.body : o.body !== undefined ? JSON.stringify(o.body) : undefined, signal: o.signal });
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e;
     throw new ApiError(0, 'network', 'Cannot reach CTF Radio servers. Check your connection.');
@@ -66,8 +66,12 @@ export async function api<T>(path: string, o: Opts = {}, retried = false): Promi
 const safeJson = (t: string) => { try { return JSON.parse(t); } catch { return null; } };
 
 export type AuthResult = { user: Me; session: Session };
+export type RegisterResult = AuthResult | { verificationRequired: true; email: string };
+export const needsVerification = (r: RegisterResult): r is { verificationRequired: true; email: string } => 'verificationRequired' in r;
 export const authApi = {
-  register: (b: { email: string; username: string; password: string }) => api<AuthResult>('/auth/register', { method: 'POST', body: b, auth: false }),
+  register: (b: { email: string; username: string; password: string }) => api<RegisterResult>('/auth/register', { method: 'POST', body: b, auth: false }),
+  verifyEmail: (b: { email: string; code: string }) => api<AuthResult>('/auth/verify-email', { method: 'POST', body: b, auth: false }),
+  resendVerification: (email: string) => api<{ ok: true }>('/auth/resend-verification', { method: 'POST', body: { email }, auth: false }),
   login: (b: { email: string; password: string }) => api<AuthResult>('/auth/login', { method: 'POST', body: b, auth: false }),
   google: (idToken: string) => api<AuthResult>('/auth/google', { method: 'POST', body: { idToken }, auth: false }),
   forgot: (email: string) => api<{ ok: boolean; message: string; emailEnabled: boolean }>('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),

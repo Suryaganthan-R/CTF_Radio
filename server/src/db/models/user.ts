@@ -6,6 +6,8 @@ const userSchema = new Schema({
   username: { type: String, required: true, unique: true, trim: true, minlength: 3, maxlength: 24, match: /^[A-Za-z0-9_]+$/ },
   usernameLower: { type: String, required: true, unique: true, index: true },
   passwordHash: { type: String, select: false },
+  // Legacy/Google accounts default to verified; password sign-ups are created unverified when email delivery is configured.
+  emailVerified: { type: Boolean, default: true },
   googleId: { type: String, unique: true, sparse: true },
   role: { type: String, enum: ROLES, default: 'user', index: true },
   status: { type: String, enum: ['active', 'suspended'], default: 'active' },

@@ -4,7 +4,7 @@ import * as svc from '../services/auth.js';
 import { ah, parse } from '../lib/http.js';
 import { authLimiter, strictLimiter } from '../middleware/security.js';
 import { requireAuth } from '../middleware/auth.js';
-import { RefreshToken, User, Bookmark, Reminder, Participation, DeviceToken, Notification, UserActivity, Achievement, Reaction, TeamMember, Team, CommunityPost, Comment, Writeup, RecruitmentPost, PasswordReset, Report } from '../db/models/index.js';
+import { RefreshToken, User, Bookmark, Reminder, Participation, DeviceToken, Notification, UserActivity, Achievement, Reaction, TeamMember, Team, CommunityPost, Comment, Writeup, RecruitmentPost, PasswordReset, Report, EmailVerification, StoredImage, TeamResult } from '../db/models/index.js';
 import { serializeMe } from '../lib/serialize.js';
 import { verifyPassword } from '../lib/crypto.js';
 import { badRequest, unauthorized } from '../lib/errors.js';
@@ -22,8 +22,20 @@ const out = (user: unknown, session: unknown) => ({ user: serializeMe((user as {
 
 auth.post('/register', authLimiter, ah(async (req, res) => {
   const b = parse(registerBody, req.body);
-  const { user, session } = await svc.register(b, meta(req));
-  res.status(201).json(out(user, session));
+  const r = await svc.register(b, meta(req));
+  if ('verificationRequired' in r) return void res.status(202).json({ verificationRequired: true, email: r.email });
+  res.status(201).json(out(r.user, r.session));
+}));
+const code6 = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code');
+auth.post('/verify-email', authLimiter, ah(async (req, res) => {
+  const b = parse(z.object({ email: z.string().trim().toLowerCase().email().max(254), code: code6 }).strict(), req.body);
+  const { user, session } = await svc.verifyEmail(b.email, b.code, meta(req));
+  res.json(out(user, session));
+}));
+auth.post('/resend-verification', authLimiter, ah(async (req, res) => {
+  const { email } = parse(z.object({ email: z.string().trim().toLowerCase().email().max(254) }).strict(), req.body);
+  await svc.resendVerification(email);
+  res.json({ ok: true });
 }));
 auth.post('/login', authLimiter, ah(async (req, res) => {
   const b = parse(loginBody, req.body);
@@ -89,7 +101,7 @@ auth.post('/delete-account', requireAuth, strictLimiter, ah(async (req, res) => 
       for (const t of owned) {
         const next = await TeamMember.findOne({ team: t._id, user: { $ne: uid }, status: 'active' }).sort({ role: 1, createdAt: 1 }).session(session);
         if (next) { await Team.updateOne({ _id: t._id }, { owner: next.user }, { session }); next.role = 'owner'; await next.save({ session }); }
-        else { await Team.deleteOne({ _id: t._id }, { session }); await TeamMember.deleteMany({ team: t._id }, { session }); await RecruitmentPost.deleteMany({ team: t._id }, { session }); }
+        else { await Team.deleteOne({ _id: t._id }, { session }); await TeamMember.deleteMany({ team: t._id }, { session }); await RecruitmentPost.deleteMany({ team: t._id }, { session }); await TeamResult.deleteMany({ team: t._id }, { session }); await StoredImage.deleteOne({ kind: 'team', owner: t._id }, { session }); }
       }
       const mems = await TeamMember.find({ user: uid, status: 'active' }, { team: 1 }).session(session).lean();
       await TeamMember.deleteMany({ user: uid }, { session });
@@ -101,8 +113,9 @@ auth.post('/delete-account', requireAuth, strictLimiter, ah(async (req, res) => 
       await CommunityPost.deleteMany({ author: uid }, { session });
       await Writeup.deleteMany({ author: uid }, { session });
       await Reaction.deleteMany({ $or: [{ user: uid }, { targetId: { $in: targets } }] }, { session });
-      await Promise.all([Bookmark, Reminder, Participation, DeviceToken, Notification, UserActivity, Achievement, RefreshToken, PasswordReset, RecruitmentPost].map((M) => (M as typeof Bookmark).deleteMany({ $or: [{ user: uid }, { author: uid }] }, { session })));
+      await Promise.all([Bookmark, Reminder, Participation, DeviceToken, Notification, UserActivity, Achievement, RefreshToken, PasswordReset, RecruitmentPost, EmailVerification].map((M) => (M as typeof Bookmark).deleteMany({ $or: [{ user: uid }, { author: uid }] }, { session })));
       await Report.deleteMany({ reporter: uid }, { session });
+      await StoredImage.deleteOne({ kind: 'user', owner: uid }, { session });
       await User.deleteOne({ _id: uid }, { session });
     });
   } finally { await session.endSession(); }

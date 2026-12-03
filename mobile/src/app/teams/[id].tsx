@@ -7,6 +7,7 @@ import { C, CATEGORY_META } from '@/theme/colors';
 import { Avatar, ErrorState, Field, Glass, Icon, NeonButton, Press, Screen, SectionHeader, Skeleton, Tag } from '@/components/ui';
 import { Header } from '@/components/Header';
 import { Sheet } from '@/components/Sheet';
+import { TeamLogo } from '@/components/Photo';
 import { MoreMenu } from '@/components/Social';
 import { useTeam, useTeamMembers, useUsersSearch } from '@/hooks/queries';
 import { useDebounced } from '@/components/SearchInput';
@@ -27,7 +28,7 @@ export default function TeamDetail() {
       {q.isLoading ? <View style={{ padding: 16, gap: 12 }}><Skeleton h={140} r={20} /><Skeleton h={200} r={20} /></View> : q.error || !t ? <ErrorState error={q.error ?? new Error('Team not found')} onRetry={() => void q.refetch()} /> : (
         <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 80 }}>
           <Glass glow={C.purple} style={{ padding: 18, gap: 12, alignItems: 'center' }}>
-            <View style={{ width: 76, height: 76, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(168,85,247,0.2)', borderWidth: 2, borderColor: C.purple }}><Text style={{ color: C.purple, fontFamily: 'Orbitron_700Bold', fontSize: 34 }}>{t.name.slice(0, 1).toUpperCase()}</Text></View>
+            <TeamLogo name={t.name} uri={t.logoUrl} size={84} />
             <Text style={{ color: C.text, fontFamily: 'Rajdhani_700Bold', fontSize: 30 }}>{t.name}</Text>
             <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}><Tag label={`${t.memberCount}/${t.maxMembers} members`} color={C.blue} icon="people-outline" />{t.recruiting ? <Tag label="Recruiting" color={C.lime} /> : <Tag label="Not recruiting" color={C.mute} />}{t.organization ? <Tag label={t.organization} color={C.amber} icon="school-outline" /> : null}{t.country ? <Tag label={t.country} color={C.mute} /> : null}</View>
             {t.description ? <Text style={{ color: C.soft, fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{t.description}</Text> : null}
@@ -40,6 +41,8 @@ export default function TeamDetail() {
             {!status ? <NeonButton label={t.recruiting ? 'Request to join' : 'Not recruiting'} icon="enter-outline" variant="lime" disabled={!t.recruiting} loading={busy === 'join'} onPress={() => void act('join', post(`/teams/${id}/join`), 'Request sent')} /> : null}
             {status === 'requested' ? <Glass style={{ padding: 12 }}><Text style={{ color: C.amber, fontFamily: 'Inter_600SemiBold', textAlign: 'center' }}>Your join request is pending approval</Text></Glass> : null}
             {status === 'invited' ? <View style={{ flexDirection: 'row', gap: 10 }}><NeonButton label="Decline" variant="ghost" style={{ flex: 1 }} onPress={() => void act('dec', post(`/teams/${id}/invitations/decline`), 'Declined')} /><NeonButton label="Accept invite" variant="lime" style={{ flex: 1 }} onPress={() => void act('acc', post(`/teams/${id}/invitations/accept`), 'Joined the team')} /></View> : null}
+            <NeonButton label="Team analytics & history" icon="stats-chart-outline" onPress={() => router.push({ pathname: '/teams/analytics/[id]', params: { id } })} />
+            {isMgr ? <NeonButton label="Edit team" icon="create-outline" variant="ghost" onPress={() => router.push({ pathname: '/teams/edit/[id]', params: { id } })} /> : null}
             {isMgr ? <View style={{ flexDirection: 'row', gap: 10 }}><NeonButton label="Invite player" icon="person-add-outline" style={{ flex: 1 }} onPress={() => setInvite(true)} /><NeonButton label="Recruit" icon="megaphone-outline" variant="ghost" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/recruitment/new', params: { teamId: id } })} /></View> : null}
             {status === 'active' && !isOwner ? <NeonButton label="Leave team" icon="exit-outline" variant="danger" small loading={busy === 'leave'} onPress={() => void act('leave', post(`/teams/${id}/leave`), 'You left the team')} /> : null}
             {isOwner ? <NeonButton label="Delete team" icon="trash-outline" variant="danger" small loading={busy === 'del'} onPress={() => void act('del', () => api(`/teams/${id}`, { method: 'DELETE' }), 'Team deleted').then(() => router.back())} /> : null}
@@ -53,7 +56,7 @@ export default function TeamDetail() {
                   <Avatar name={m.username} uri={m.avatarUrl} size={40} />
                   <View style={{ flex: 1 }}><Text style={{ color: C.text, fontFamily: 'Inter_600SemiBold', fontSize: 15 }}>{m.username}{m.userId === me?.id ? ' (you)' : ''}</Text><View style={{ flexDirection: 'row', gap: 4, marginTop: 3 }}>{m.categories.slice(0, 3).map((c) => <Tag key={c} label={CATEGORY_META[c].label} color={CATEGORY_META[c].color} />)}</View></View>
                 </Press>
-                {m.status !== 'active' ? <Tag label={m.status} color={m.status === 'requested' ? C.amber : C.blue} /> : <Tag label={m.role} color={m.role === 'owner' ? C.lime : m.role === 'admin' ? C.purple : C.mute} />}
+                {m.status !== 'active' ? <Tag label={m.status} color={m.status === 'requested' ? C.amber : C.blue} /> : <Tag label={m.role === 'owner' ? 'captain' : m.role} color={m.role === 'owner' ? C.lime : m.role === 'admin' ? C.purple : C.mute} />}
                 {isMgr && m.status === 'requested' ? <Press onPress={() => void act('ap' + m.userId, post(`/teams/${id}/members/${m.userId}/approve`), `${m.username} approved`)} accessibilityLabel="Approve"><Icon name="checkmark-circle" size={28} color={C.green} /></Press> : null}
                 {isMgr && m.role !== 'owner' && m.userId !== me?.id ? <Press onPress={() => void act('rm' + m.userId, () => api(`/teams/${id}/members/${m.userId}`, { method: 'DELETE' }), 'Removed')} accessibilityLabel="Remove member"><Icon name="close-circle" size={26} color={C.red} /></Press> : null}
               </Glass>))}

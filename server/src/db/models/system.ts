@@ -75,6 +75,26 @@ const resetSchema = new Schema({
 resetSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const PasswordReset = model('PasswordReset', resetSchema, 'password_resets');
 
+const verifySchema = new Schema({
+  user: { type: Types.ObjectId, ref: 'User', required: true, unique: true },
+  codeHash: { type: String, required: true },
+  attempts: { type: Number, default: 0 },
+  sentAt: { type: Date, default: Date.now },
+  expiresAt: { type: Date, required: true },
+}, { timestamps: true });
+verifySchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const EmailVerification = model('EmailVerification', verifySchema, 'email_verifications');
+
+/** Uploaded profile pictures / team logos (small, re-encoded client-side). Served publicly by owner id. */
+const imageSchema = new Schema({
+  kind: { type: String, enum: ['user', 'team'], required: true },
+  owner: { type: Types.ObjectId, required: true },
+  contentType: { type: String, enum: ['image/jpeg', 'image/png', 'image/webp'], required: true },
+  data: { type: Buffer, required: true },
+}, { timestamps: true });
+imageSchema.index({ kind: 1, owner: 1 }, { unique: true });
+export const StoredImage = model('StoredImage', imageSchema, 'images');
+
 const announcementSchema = new Schema({
   title: { type: String, required: true, maxlength: 120 },
   body: { type: String, required: true, maxlength: 600 },

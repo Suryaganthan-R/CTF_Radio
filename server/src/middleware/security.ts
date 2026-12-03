@@ -25,6 +25,7 @@ export const strictLimiter = rateLimit({ ...limiterBase, windowMs: 60 * 60_000, 
 export const noSqlGuard: RequestHandler = (req, _res, next) => {
   const bad = (v: unknown, d = 0): boolean => {
     if (d > 8) return true;
+    if (Buffer.isBuffer(v)) return false; // raw image uploads
     if (Array.isArray(v)) return v.some((x) => bad(x, d + 1));
     if (v && typeof v === 'object') return Object.entries(v).some(([k, x]) => k.startsWith('$') || k.includes('.') || bad(x, d + 1));
     return false;

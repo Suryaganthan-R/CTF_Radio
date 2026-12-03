@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AuthShell } from '@/components/AuthShell';
 import { FormField } from '@/components/Form';
 import { NeonButton, Press, FadeUp } from '@/components/ui';
-import { authApi } from '@/lib/api';
+import { ApiError, authApi } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import { toast } from '@/store/toast';
 import { C } from '@/theme/colors';
@@ -24,7 +24,11 @@ export default function Login() {
   const accept = useAuth((s) => s.accept);
   const onSubmit = handleSubmit(async (v) => {
     setBusy('pw');
-    try { await accept(await authApi.login(v)); H.success(); track('login', { method: 'password' }); } catch (e) { H.warn(); toast.error((e as Error).message); } finally { setBusy(null); }
+    try { await accept(await authApi.login(v)); H.success(); track('login', { method: 'password' }); } catch (e) {
+      H.warn();
+      if (e instanceof ApiError && e.code === 'email_not_verified') { router.push({ pathname: '/verify', params: { email: v.email } }); toast.info('Enter the code we just emailed you'); }
+      else toast.error((e as Error).message);
+    } finally { setBusy(null); }
   });
   const google = async () => {
     setBusy('google');

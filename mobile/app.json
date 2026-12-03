@@ -49,6 +49,12 @@
       "expo-localization",
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "CTF Radio needs access to your photos so you can choose a profile picture or team logo."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#A855F7",

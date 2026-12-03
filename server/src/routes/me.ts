@@ -10,6 +10,9 @@ import { CATEGORIES } from '../db/constants.js';
 import { ACHIEVEMENTS, computeStats, computeStreak } from '../services/progress.js';
 import { Expo } from 'expo-server-sdk';
 import { userFlags } from '../services/events.js';
+import { imageBody, saveImage, sendImage, imageUrl } from '../lib/images.js';
+import { env } from '../config/env.js';
+import { StoredImage } from '../db/models/index.js';
 
 export const me = Router();
 export const users = Router();
@@ -48,6 +51,21 @@ me.patch('/', requireAuth, writeLimiter, ah(async (req, res) => {
   Object.assign(user, rest);
   if (notificationPrefs) for (const [k, v] of Object.entries(notificationPrefs)) (user.notificationPrefs as unknown as Record<string, boolean>)[k] = v;
   await user.save();
+  res.json({ user: serializeMe(user.toObject()) });
+}));
+
+// Profile picture upload: raw image bytes (the app resizes to ~512px first). Replaces any previous picture.
+me.put('/avatar', requireAuth, writeLimiter, imageBody, ah(async (req, res) => {
+  await saveImage('user', req.user!.id, req.body);
+  const avatarUrl = imageUrl(env.PUBLIC_API_URL, `/v1/users/${req.user!.id}/avatar`, Date.now());
+  const user = await User.findByIdAndUpdate(req.user!.id, { avatarUrl }, { new: true });
+  if (!user) throw notFound();
+  res.json({ user: serializeMe(user.toObject()) });
+}));
+me.delete('/avatar', requireAuth, ah(async (req, res) => {
+  await StoredImage.deleteOne({ kind: 'user', owner: req.user!.id });
+  const user = await User.findByIdAndUpdate(req.user!.id, { avatarUrl: null }, { new: true });
+  if (!user) throw notFound();
   res.json({ user: serializeMe(user.toObject()) });
 }));
 
@@ -109,6 +127,7 @@ users.get('/', requireAuth, ah(async (req, res) => {
   const rows = await User.find({ usernameLower: { $regex: '^' + escapeRegex(q.toLowerCase()) }, status: 'active' }, { username: 1, avatarUrl: 1 }).limit(10).lean();
   res.json({ items: rows.map(serializePublicUser) });
 }));
+users.get('/:id/avatar', ah(async (req, res) => { await sendImage(res, 'user', parse(objectId, req.params.id)); }));
 users.get('/:username', optionalAuth, ah(async (req, res) => {
   const name = parse(z.string().regex(/^[A-Za-z0-9_]{3,24}$/), req.params.username).toLowerCase();
   const u = await User.findOne({ usernameLower: name, status: 'active' }).lean();

@@ -12,7 +12,7 @@
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | ✔ | ≥32 chars, distinct (`openssl rand -base64 48`) |
 | `CORS_ORIGINS` | | comma list; native apps don't need CORS, web builds do |
 | `GOOGLE_CLIENT_IDS` | for Google | comma list of web/android/ios client IDs |
-| `SMTP_URL`, `MAIL_FROM` | for reset email | e.g. `smtps://user:pass@smtp.example.com` |
+| `SMTP_URL`, `MAIL_FROM` | for sign-up email verification codes + password reset (without SMTP, new accounts are NOT email-verified) | e.g. `smtps://user:pass@smtp.example.com` |
 | `EXPO_ACCESS_TOKEN` | optional | enhanced Expo push security |
 | `SENTRY_DSN` | optional | server error reporting |
 | `ADMIN_EMAILS` | | comma list auto-promoted to admin on register/login |

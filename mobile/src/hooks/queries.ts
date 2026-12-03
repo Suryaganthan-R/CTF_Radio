@@ -87,6 +87,8 @@ export const useUnread = () => useQuery({ queryKey: ['unread'], refetchInterval:
 export const useTeams = (q: Q) => useInfinite<T.Team>(['teams', q], '/teams', q);
 export const useTeam = (id: string) => useQuery({ queryKey: ['team', id], queryFn: () => api<{ team: T.Team }>(`/teams/${id}`) });
 export const useTeamMembers = (id: string) => useQuery({ queryKey: ['team', id, 'members'], queryFn: () => api<{ items: T.Member[] }>(`/teams/${id}/members`) });
+export const useTeamAnalytics = (id: string) => useQuery({ queryKey: ['team', id, 'analytics'], queryFn: ({ signal }) => api<{ analytics: T.TeamAnalytics; provenance: string }>(`/teams/${id}/analytics`, { signal }) });
+export const useTeamResults = (id: string) => useQuery({ queryKey: ['team', id, 'results'], queryFn: ({ signal }) => api<{ items: T.TeamResultT[] }>(`/teams/${id}/results`, { signal }) });
 export const useMyTeams = () => useQuery({ queryKey: ['myTeams'], queryFn: () => api<{ items: T.Team[] }>('/teams/mine') });
 export const useInvitations = () => useQuery({ queryKey: ['invitations'], queryFn: () => api<{ items: { teamId: string; team: string; memberCount: number; invitedBy: string | null }[] }>('/teams/invitations') });
 export const useRecruitment = (q: Q) => useInfinite<T.RecruitPost>(['recruitment', q], '/recruitment', q);

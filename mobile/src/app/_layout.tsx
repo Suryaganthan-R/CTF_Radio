@@ -62,6 +62,9 @@ function Root() {
             <Stack.Screen name="teams/index" />
             <Stack.Screen name="teams/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="teams/[id]" />
+            <Stack.Screen name="teams/edit/[id]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="teams/analytics/[id]" />
+            <Stack.Screen name="teams/result/[id]" options={{ presentation: 'modal' }} />
             <Stack.Screen name="recruitment/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="community/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="community/post/[id]" />

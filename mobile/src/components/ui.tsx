@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, FadeIn, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming, Easing, type SharedValue } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,7 +34,8 @@ export function Screen({ children, padTop = true, style }: { children: React.Rea
   return (
     <View style={[{ flex: 1, backgroundColor: C.void, paddingTop: padTop ? insets.top : 0 }, style]}>
       <LinearGradient pointerEvents="none" colors={['rgba(124,58,237,0.22)', 'rgba(5,3,10,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 320 }} />
-      {children}
+      {/* Android is edge-to-edge (the window does not resize for the keyboard), so every screen must pad itself by the keyboard height or inputs end up hidden behind it. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">{children}</KeyboardAvoidingView>
     </View>
   );
 }

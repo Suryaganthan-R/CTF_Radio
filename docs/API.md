@@ -17,7 +17,9 @@ Base path `/v1`. JSON in/out. Auth: `Authorization: Bearer <access token>`. Erro
 | POST | `/v1/admin/announcements` | admin |
 | PATCH | `/v1/admin/announcements/:id` | admin |
 | DELETE | `/v1/admin/announcements/:id` | admin |
-| POST | `/v1/auth/register` | public |
+| POST | `/v1/auth/register` | public (returns `202 {verificationRequired}` when SMTP is configured, else `201` + session) |
+| POST | `/v1/auth/verify-email` | public (`{email, code}`, 6-digit code, 5 attempts, 15 min) |
+| POST | `/v1/auth/resend-verification` | public |
 | POST | `/v1/auth/login` | public |
 | POST | `/v1/auth/google` | public |
 | POST | `/v1/auth/refresh` | public |
@@ -63,7 +65,11 @@ Base path `/v1`. JSON in/out. Auth: `Authorization: Bearer <access token>`. Erro
 | PUT | `/v1/events/:id/participation` | signed-in* |
 | DELETE | `/v1/events/:id/participation` | signed-in* |
 | GET | `/v1/me` | signed-in* |
+| PUT / DELETE | `/v1/me/avatar` | signed-in: raw image body upload / remove profile picture |
+| GET | `/v1/users/:id/avatar` | public image |
 | PATCH | `/v1/me` | signed-in* |
+| PUT / DELETE | `/v1/me/avatar` | signed-in: raw image body upload / remove profile picture |
+| GET | `/v1/users/:id/avatar` | public image |
 | GET | `/v1/me/stats` | signed-in* |
 | GET | `/v1/me/bookmarks/events` | signed-in* |
 | GET | `/v1/me/bookmarks/writeups` | signed-in* |
@@ -94,7 +100,12 @@ Base path `/v1`. JSON in/out. Auth: `Authorization: Bearer <access token>`. Erro
 | PATCH | `/v1/teams/:id/members/:userId` | signed-in* |
 | DELETE | `/v1/teams/:id/members/:userId` | signed-in* |
 | POST | `/v1/teams/:id/leave` | signed-in* |
-| POST | `/v1/teams/:id/transfer` | signed-in* |
+| POST | `/v1/teams/:id/transfer` | signed-in* (owner only; makes a member the captain/owner) |
+| GET / PUT / DELETE | `/v1/teams/:id/logo` | GET public; PUT raw `image/jpeg\|png\|webp` body (≤1 MB), DELETE: managers |
+| GET | `/v1/teams/:id/results` | public: recorded CTF results |
+| POST | `/v1/teams/:id/results` | managers: add a result (place, field size, score, rating points, solves, categories, players, notes) |
+| PATCH / DELETE | `/v1/teams/:id/results/:rid` | managers |
+| GET | `/v1/teams/:id/analytics` | public: summary, trend, timeline, per-year, per-category, player participation (team-reported) |
 | POST | `/v1/recruitment` | signed-in* |
 | GET | `/v1/recruitment` | signed-in* |
 | POST | `/v1/recruitment/:id/close` | signed-in* |

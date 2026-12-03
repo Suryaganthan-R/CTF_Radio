@@ -22,7 +22,7 @@ export interface PublicUser { id: string; username: string; avatarUrl: string | 
 export interface Team {
   id: string; name: string; description: string; categories: CategoryKey[]; availability: string | null; country: string | null;
   organization: string | null; maxMembers: number; memberCount: number; recruiting: boolean; owner: PublicUser | string; createdAt: string;
-  membership: { role?: string; status?: string } | null; contact?: string | null;
+  membership: { role?: string; status?: string } | null; contact?: string | null; logoUrl: string | null;
 }
 export interface Member { userId: string; username: string; avatarUrl: string | null; categories: CategoryKey[]; role: 'owner' | 'admin' | 'member'; status: 'active' | 'invited' | 'requested' }
 export interface RecruitPost { id: string; kind: 'team_hiring' | 'player_seeking'; title: string; body: string; skills: CategoryKey[]; availability: string | null; status: string; createdAt: string; author: PublicUser | null; team: { id: string; name: string; memberCount: number; maxMembers: number } | null }
@@ -37,3 +37,20 @@ export interface Stats { savedEvents: number; participated: number; writeups: nu
 export interface AchievementT { key: string; title: string; description: string; icon: string; unlockedAt: string | null }
 export interface MyStats { stats: Stats; achievements: AchievementT[]; activity: { _id: string; n: number }[]; provenance: string }
 export interface Announcement { id: string; title: string; body: string; createdAt: string }
+
+export interface TeamResultT {
+  id: string; eventId: string | null; eventTitle: string; eventDate: string; place: number | null; totalTeams: number | null; score: number | null; ratingPoints: number | null;
+  solved: number | null; totalChallenges: number | null; categories: { category: CategoryKey; solved: number }[]; notes: string; players: PublicUser[]; createdAt: string;
+}
+export interface TeamAnalytics {
+  summary: {
+    events: number; withPlace: number; bestPlace: number | null; bestEvent: { title: string; date: string; place: number; totalTeams: number | null } | null; avgPlace: number | null; medianPlace: number | null;
+    podiums: number; top10: number; top10Percent: number | null; avgPercentile: number | null; totalScore: number; totalSolved: number; ratingPoints: number; firstEvent: string | null; lastEvent: string | null;
+  };
+  trend: { direction: 'improving' | 'declining' | 'steady' | null; delta: number | null };
+  timeline: { id: string; eventTitle: string; date: string; place: number | null; totalTeams: number | null; percentile: number | null; score: number | null; ratingPoints: number | null; solved: number | null; totalChallenges: number | null }[];
+  byYear: { year: number; events: number; bestPlace: number | null; avgPlace: number | null; ratingPoints: number; podiums: number }[];
+  categories: { category: CategoryKey; solved: number; events: number }[];
+  strongestCategory: CategoryKey | null; weakestCategory: CategoryKey | null;
+  players: (PublicUser & { events: number })[];
+}

@@ -37,6 +37,6 @@ In `mobile/eas.json` set `"EXPO_PUBLIC_API_URL": "https://api.yourdomain.com"` u
 
 ## 6. Operate
 - Logs: `journalctl -u ctfradio-api -f`; status: `systemctl status ctfradio-api`; Mongo: `sudo docker logs ctfradio-mongo`.
-- Update: `git pull && cd server && npm ci && npm run build && npm run db:migrate`, copy to `/opt/ctfradio`, restart the service.
+- Update: `./deploy/update-ec2.sh [admin-email]` from the repo root (pulls, builds, **copies into `/opt/ctfradio`**, restarts and verifies). Building in the clone alone does not change what the service runs.
 - Backups: `scripts/mongo-backup.sh` (needs MongoDB Database Tools) or `sudo docker exec ctfradio-mongo mongodump ...`; copy to S3. Take an EBS snapshot schedule as a second layer. Test restores.
 - Back up `infra/.env` and `/etc/ctfradio/api.env` somewhere safe: losing them locks you out of the database.

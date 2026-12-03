@@ -66,15 +66,7 @@ export async function api<T>(path: string, o: Opts = {}, retried = false): Promi
 const safeJson = (t: string) => { try { return JSON.parse(t); } catch { return null; } };
 
 export type AuthResult = { user: Me; session: Session };
-export type RegisterResult = AuthResult | { verificationRequired: true; email: string };
-export const needsVerification = (r: RegisterResult): r is { verificationRequired: true; email: string } => 'verificationRequired' in r;
 export const authApi = {
-  register: (b: { email: string; username: string; password: string }) => api<RegisterResult>('/auth/register', { method: 'POST', body: b, auth: false }),
-  verifyEmail: (b: { email: string; code: string }) => api<AuthResult>('/auth/verify-email', { method: 'POST', body: b, auth: false }),
-  resendVerification: (email: string) => api<{ ok: true }>('/auth/resend-verification', { method: 'POST', body: { email }, auth: false }),
-  login: (b: { email: string; password: string }) => api<AuthResult>('/auth/login', { method: 'POST', body: b, auth: false }),
   google: (idToken: string) => api<AuthResult>('/auth/google', { method: 'POST', body: { idToken }, auth: false }),
-  forgot: (email: string) => api<{ ok: boolean; message: string; emailEnabled: boolean }>('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),
-  reset: (token: string, password: string) => api<{ ok: true }>('/auth/reset-password', { method: 'POST', body: { token, password }, auth: false }),
   logout: (refreshToken: string) => api('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false }),
 };

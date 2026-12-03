@@ -144,6 +144,7 @@ export async function loginWithGoogle(idToken: string, meta: Meta, verify = veri
     await audit(String(user._id), 'auth.register.google', undefined, {}, meta.ip);
   } else {
     if (!user.googleId) user.googleId = g.sub;
+    if (isAdminEmail(user.email) && user.role !== 'admin') user.role = 'admin'; // ADMIN_EMAILS also promotes existing accounts
     // Google has verified this address. If a password sign-up for it was never confirmed, its password must not survive
     // (otherwise whoever pre-registered the victim's email could still sign in).
     if (user.emailVerified === false) { user.emailVerified = true; user.set('passwordHash', undefined); await EmailVerification.deleteOne({ user: user._id }); }

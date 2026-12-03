@@ -17,6 +17,8 @@ const schema = z.object({
   REFRESH_TTL_DAYS: z.coerce.number().int().default(30),
   CORS_ORIGINS: list,
   GOOGLE_CLIENT_IDS: list,
+  // Email+password accounts are off by default: sign-in is Google-only. Set true to re-enable register/login/reset.
+  PASSWORD_AUTH_ENABLED: bool.optional().transform((v) => v ?? false),
   SMTP_URL: z.string().optional().default(''),
   MAIL_FROM: z.string().default('CTF Radio <no-reply@localhost>'),
   EXPO_ACCESS_TOKEN: z.string().optional().default(''),

@@ -39,11 +39,12 @@ export const pushStateLabel: Record<PushState, string> = {
 };
 
 /** Deep-link a tapped notification to the right screen. */
-export function routeFromNotification(data: Record<string, unknown> | undefined) {
+/** `fallback: false` is used from the notifications list itself so tapping an item with no target screen does nothing instead of stacking another list. */
+export function routeFromNotification(data: Record<string, unknown> | undefined, opts: { fallback?: boolean } = {}) {
   if (!data) return;
   if (typeof data.eventId === 'string') router.push({ pathname: '/event/[id]', params: { id: data.eventId } });
   else if (typeof data.teamId === 'string') router.push({ pathname: '/teams/[id]', params: { id: data.teamId } });
   else if (data.type === 'post' && typeof data.id === 'string') router.push({ pathname: '/community/post/[id]', params: { id: data.id } });
   else if (data.type === 'writeup' && typeof data.id === 'string') router.push({ pathname: '/writeups/[id]', params: { id: data.id } });
-  else router.push('/notifications');
+  else if (opts.fallback !== false) router.navigate('/notifications'); // navigate (not push): reuse the list if it is already in the stack
 }

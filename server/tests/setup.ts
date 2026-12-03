@@ -6,3 +6,4 @@ process.env.SYNC_ENABLED = 'false';
 process.env.ADMIN_EMAILS = 'root-admin@example.com';
 process.env.SMTP_URL = '';
 process.env.GOOGLE_CLIENT_IDS = '';
+process.env.PASSWORD_AUTH_ENABLED = 'true';

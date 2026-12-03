@@ -120,3 +120,14 @@ describe('team editing, captain, logo and analytics', () => {
     expect((await api().get(`/v1/teams/${id}/results`)).body.items).toHaveLength(2);
   });
 });
+
+describe('google-only sign-in', () => {
+  it('promotes ADMIN_EMAILS on Google sign-in, including existing accounts', async () => {
+    const g = (email: string) => async () => ({ sub: 'g-' + email, email, name: null, picture: null });
+    const a = await loginWithGoogle('x'.repeat(30), {}, g('root-admin@example.com'));
+    expect(a.user.role).toBe('admin');
+    await User.updateOne({ _id: a.user._id }, { role: 'user' });
+    expect((await loginWithGoogle('x'.repeat(30), {}, g('root-admin@example.com'))).user.role).toBe('admin');
+    expect((await loginWithGoogle('x'.repeat(30), {}, g('someone@example.com'))).user.role).toBe('user');
+  });
+});

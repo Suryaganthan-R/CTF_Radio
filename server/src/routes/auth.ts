@@ -9,6 +9,8 @@ import { serializeMe } from '../lib/serialize.js';
 import { verifyPassword } from '../lib/crypto.js';
 import { badRequest, unauthorized } from '../lib/errors.js';
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
+import { AppError } from '../lib/errors.js';
 
 export const auth = Router();
 const meta = (req: import('express').Request) => ({ ip: req.ip ?? null, userAgent: req.get('user-agent') ?? null });
@@ -18,26 +20,29 @@ const username = z.string().trim().regex(/^[A-Za-z0-9_]{3,24}$/, '3-24 letters, 
 const registerBody = z.object({ email: z.string().trim().toLowerCase().email().max(254), username, password }).strict();
 const loginBody = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(1).max(128) }).strict();
 
+/** Email/password flows are disabled unless PASSWORD_AUTH_ENABLED=true (Google-only sign-in). */
+const pw: import('express').RequestHandler = (_req, _res, next) => next(env.PASSWORD_AUTH_ENABLED ? undefined : new AppError(403, 'password_auth_disabled', 'Email and password sign-in is turned off. Continue with Google.'));
+
 const out = (user: unknown, session: unknown) => ({ user: serializeMe((user as { toObject(): object }).toObject()), session });
 
-auth.post('/register', authLimiter, ah(async (req, res) => {
+auth.post('/register', pw, authLimiter, ah(async (req, res) => {
   const b = parse(registerBody, req.body);
   const r = await svc.register(b, meta(req));
   if ('verificationRequired' in r) return void res.status(202).json({ verificationRequired: true, email: r.email });
   res.status(201).json(out(r.user, r.session));
 }));
 const code6 = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code');
-auth.post('/verify-email', authLimiter, ah(async (req, res) => {
+auth.post('/verify-email', pw, authLimiter, ah(async (req, res) => {
   const b = parse(z.object({ email: z.string().trim().toLowerCase().email().max(254), code: code6 }).strict(), req.body);
   const { user, session } = await svc.verifyEmail(b.email, b.code, meta(req));
   res.json(out(user, session));
 }));
-auth.post('/resend-verification', authLimiter, ah(async (req, res) => {
+auth.post('/resend-verification', pw, authLimiter, ah(async (req, res) => {
   const { email } = parse(z.object({ email: z.string().trim().toLowerCase().email().max(254) }).strict(), req.body);
   await svc.resendVerification(email);
   res.json({ ok: true });
 }));
-auth.post('/login', authLimiter, ah(async (req, res) => {
+auth.post('/login', pw, authLimiter, ah(async (req, res) => {
   const b = parse(loginBody, req.body);
   const { user, session } = await svc.login(b.email, b.password, meta(req));
   res.json(out(user, session));
@@ -59,17 +64,17 @@ auth.post('/logout', ah(async (req, res) => {
 }));
 auth.post('/logout-all', requireAuth, ah(async (req, res) => { await svc.logoutAll(req.user!.id); res.json({ ok: true }); }));
 
-auth.post('/forgot-password', strictLimiter, ah(async (req, res) => {
+auth.post('/forgot-password', pw, strictLimiter, ah(async (req, res) => {
   const { email } = parse(z.object({ email: z.string().trim().toLowerCase().email().max(254) }).strict(), req.body);
   await svc.requestPasswordReset(email);
   res.json({ ok: true, message: 'If an account exists for that email, a reset code has been sent.', emailEnabled: svc.mailConfigured() });
 }));
-auth.post('/reset-password', authLimiter, ah(async (req, res) => {
+auth.post('/reset-password', pw, authLimiter, ah(async (req, res) => {
   const b = parse(z.object({ token: z.string().min(20).max(200), password }).strict(), req.body);
   await svc.resetPassword(b.token, b.password);
   res.json({ ok: true });
 }));
-auth.post('/change-password', requireAuth, authLimiter, ah(async (req, res) => {
+auth.post('/change-password', pw, requireAuth, authLimiter, ah(async (req, res) => {
   const b = parse(z.object({ currentPassword: z.string().max(128).optional(), newPassword: password }).strict(), req.body);
   await svc.changePassword(req.user!.id, b.currentPassword, b.newPassword);
   res.json({ ok: true });
